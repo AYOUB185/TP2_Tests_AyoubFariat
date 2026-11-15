@@ -22,17 +22,29 @@ public class MeteoTool {
     @Tool("Recherche les coordonnées géographiques d'une ville à partir de son nom anglais. Retourne la latitude, la longitude et le fuseau horaire. Utilise cet outil avant les prévisions météo lorsqu'un nom de ville est fourni.")
     public String geolocaliser(@P("Nom de ville en anglais, éventuellement suivi du pays, par exemple Paris ou Rabat,Morocco") String ville) {
         try {
-            String name = ville.contains(",") ? ville.substring(0, ville.indexOf(',')).trim() : ville.trim();
+            String[] morceaux = ville.split(",", 2);
+            String name = morceaux[0].trim();
+            String paysDemande = morceaux.length == 2 ? morceaux[1].trim() : "";
             String url = "https://geocoding-api.open-meteo.com/v1/search?name="
-                    + URLEncoder.encode(name, StandardCharsets.UTF_8) + "&count=1&language=en&format=json";
-            JsonNode root = getJson(url);
-            JsonNode results = root.path("results");
+                    + URLEncoder.encode(name, StandardCharsets.UTF_8) + "&count=10&language=en&format=json";
+            JsonNode results = getJson(url).path("results");
             if (!results.isArray() || results.isEmpty()) return "Aucune coordonnée trouvée pour " + ville;
-            JsonNode first = results.get(0);
-            return "Ville : " + first.path("name").asText() + ", pays : " + first.path("country").asText()
-                    + ", latitude : " + first.path("latitude").asDouble()
-                    + ", longitude : " + first.path("longitude").asDouble()
-                    + ", fuseau horaire : " + first.path("timezone").asText();
+
+            JsonNode selected = results.get(0);
+            if (!paysDemande.isBlank()) {
+                for (JsonNode candidate : results) {
+                    String country = candidate.path("country").asText("");
+                    String countryCode = candidate.path("country_code").asText("");
+                    if (country.equalsIgnoreCase(paysDemande) || countryCode.equalsIgnoreCase(paysDemande)) {
+                        selected = candidate;
+                        break;
+                    }
+                }
+            }
+            return "Ville : " + selected.path("name").asText() + ", pays : " + selected.path("country").asText()
+                    + ", latitude : " + selected.path("latitude").asDouble()
+                    + ", longitude : " + selected.path("longitude").asDouble()
+                    + ", fuseau horaire : " + selected.path("timezone").asText();
         } catch (Exception e) {
             throw new IllegalStateException("Erreur pendant le géocodage Open-Meteo", e);
         }
