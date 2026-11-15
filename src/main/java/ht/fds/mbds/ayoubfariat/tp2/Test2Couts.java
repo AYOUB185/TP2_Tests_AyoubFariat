@@ -24,9 +24,10 @@ public class Test2Couts {
         int input = usage.inputTokenCount();
         int output = usage.outputTokenCount();
         double cost = (input * INPUT_USD_PER_MILLION + output * OUTPUT_USD_PER_MILLION) / 1_000_000.0;
-        System.out.printf("Tokens entrée : %d%nTokens sortie : %d%nTotal : %d%n", input, output, usage.totalTokenCount());
-        System.out.printf("Estimation au tarif standard Gemini 3.5 Flash-Lite : $%.9f%n", cost);
+        System.out.printf("Tokens entrée : %d%nTokens sortie : %d%nTotal : %d%n", input, output, input + output);
+        System.out.printf("Coût théorique au tarif standard Gemini 3.5 Flash-Lite : $%.9f%n", cost);
         System.out.printf("Requêtes comparables pour atteindre 1 USD : %.0f%n", cost > 0 ? 1.0 / cost : Double.POSITIVE_INFINITY);
+        System.out.println("Hypothèse de calcul : cette requête est tarifée comme Gemini 3.5 Flash-Lite, indépendamment du modèle choisi par GEMINI_MODEL.");
         System.out.println("Tarifs utilisés : 0,30 USD / million de tokens en entrée et 2,50 USD / million en sortie.");
     }
 }
